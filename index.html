@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Anniversary — Polaroid Slideshow</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital@1&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070607;
+  --text:#151515;
+  --muted:#6b6768;
+  --frame-bg:#fffdfd;
+  --accent:#ff7fbf;
+  --polaroid-width:650px;
+  --polaroid-height:470px;
+  --slide-duration:7000ms;
+}
+html,body{height:100%;margin:0;background:var(--bg);font-family:'Playfair Display', Georgia, serif;font-style:italic;color:var(--text);}
+.slideshow{position:relative;width:100%;height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:28px;}
+.slides{position:relative;width:100%;height:100%;}
+.slide{position:absolute;inset:0;opacity:0;transition:opacity .8s ease;display:flex;align-items:center;justify-content:center;padding:2rem;box-sizing:border-box;flex-direction:column;}
+.slide.active{opacity:1;z-index:5;}
+
+.polaroid {
+  width:var(--polaroid-width);
+  max-width:90%;
+  background:var(--frame-bg);
+  border-radius:10px;
+  padding:18px 18px 26px 18px;
+  box-shadow: 0 20px 50px rgba(0,0,0,.55);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  transform: translateY(12px);
+  opacity:0;
+  transition: transform .8s cubic-bezier(.2,.9,.2,1), opacity .8s ease;
+  will-change: transform, opacity;
+  margin:8px;
+}
+.slide.active .polaroid { transform: translateY(0); opacity:1; animation: floatY 8s ease-in-out infinite; }
+@keyframes floatY {0% { transform: translateY(0); } 33% { transform: translateY(-6px); } 66% { transform: translateY(3px); } 100%{ transform: translateY(0); }}
+
+.photo-viewport{
+  width:100%;
+  height:var(--polaroid-height);
+  background: #f6f6f6;
+  border-radius:6px;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.photo-viewport img, .photo-viewport video{
+  max-width:100%;
+  max-height:100%;
+  object-fit:contain;
+  display:block;
+}
+
+.caption{
+  margin-top:12px;
+  font-size:1.05rem;
+  color:var(--muted);
+  text-align:center;
+  width:100%;
+  line-height:1.2;
+}
+
+.double-row{
+  display:flex;
+  gap:20px;
+  align-items:center;
+  justify-content:center;
+  flex-wrap:wrap;
+}
+.double-row .polaroid{
+  width:480px;
+}
+.double-row .photo-viewport{
+  height:360px;
+}
+
+.big-text {
+  position:absolute;
+  z-index:50;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  max-width:980px;
+  padding:24px;
+  border-radius:12px;
+  background: linear-gradient(180deg, rgba(0,0,0,.42), rgba(0,0,0,.62));
+  box-shadow: 0 12px 40px rgba(0,0,0,.6);
+  color: #fff;
+}
+.big-text h1{ font-size:clamp(26px,4.4vw,48px); margin:0 0 .6rem; color:#fff; font-style:italic; }
+.big-text p{ margin:0; color:#efecec; font-size:clamp(15px,2.1vw,20px); line-height:1.5; font-style:italic; }
+
+.start-wrapper{ display:flex; flex-direction:column; align-items:center; gap:12px; }
+.start-btn{ padding:14px 20px; border-radius:999px; background:linear-gradient(90deg, rgba(255,140,180,.98), rgba(255,185,210,.92)); color:#151515; font-weight:700; cursor:pointer; box-shadow:0 12px 36px rgba(255,127,191,.12); border:0; font-style:italic; }
+.start-hint{ color:#cfcaca; font-size:0.95rem; text-align:center; }
+
+.spacer{ background:linear-gradient(180deg, rgba(0,0,0,.82), rgba(0,0,0,.95)); display:flex; align-items:center; justify-content:center; font-size:1.05rem; color:#bfb9ba; letter-spacing:1px; }
+
+.video-text{ position:absolute; z-index:60; bottom:8vh; left:50%; transform:translateX(-50%); max-width:85%; text-align:center; font-style:italic; background:rgba(255,255,255,.06); padding:12px 16px; border-radius:10px; color:#fff; backdrop-filter: blur(4px); box-shadow:0 8px 30px rgba(0,0,0,.5); opacity:0; transform:translateY(18px); transition: transform .65s cubic-bezier(.2,.9,.2,1), opacity .65s ease; }
+.slide.active .video-text{ opacity:1; transform:translateY(0); }
+
+.controls { position:absolute; z-index:40; right:18px; top:18px; display:flex; gap:8px; }
+.controls button { background:rgba(255,255,255,.06); color:#fff; border:1px solid rgba(255,255,255,.06); padding:8px 12px; border-radius:8px; cursor:pointer; font-style:italic; }
+
+@media (max-width:1000px){
+  :root{ --polaroid-width:560px; --polaroid-height:420px; }
+  .double-row .polaroid{ width:400px; }
+  .double-row .photo-viewport{ height:320px; }
+}
+@media (max-width:640px){
+  :root{ --polaroid-width:90vw; --polaroid-height:56vw; }
+  .double-row{
+    flex-direction:column;
+    gap:14px;
+  }
+  .double-row .polaroid{ width:86vw; }
+  .double-row .photo-viewport{ height:50vw; }
+  .controls{ display:none; }
+}
+</style>
+</head>
+<body>
+
+<div class="slideshow" id="slideshow">
+  <div class="slides" id="slides">
+
+    <!-- Slide 0: Start -->
+    <section class="slide active" data-index="0">
+      <div class="polaroid">
+        <div class="photo-viewport"><img src="img1.jpg" alt="photo 1"></div>
+        <div class="caption">Click to start  — I love you.</div>
+      </div>
+      <div class="start-wrapper" style="position:absolute; z-index:20;">
+        <button id="startBtn" class="start-btn" aria-label="Start slideshow and play music">Open our memory</button>
+        <div class="start-hint">Click to start — music will play ❤️</div>
+      </div>
+    </section>
+
+    <!-- Slide 1: Big Text -->
+    <section class="slide" data-index="1">
+      <div class="polaroid">
+        <div class="photo-viewport"><img src="img2.jpg" alt="photo 2"></div>
+        <div class="caption">Monthiversary — still falling for you.</div>
+      </div>
+      <div class="big-text">
+        <div>
+          <h1>HAPPY TWO YEARS AND ONE MONTH OF LOVE, BUNCHY</h1>
+          <p>
+            can we promise to never stop trying? even on the rough days, let's choose to work through it together,
+            let's promise to never take each other for granted, to appreciate the little things, and to say "i love you"
+            every chance we get, let's promise to grow together, to dream together and to always find our way back to each other,
+            no matter what. because what we have is everything.<br>
+
+            For as long as I exist, you will always be loved, in every version of you, in every lifetime, lagi mo akong kasama.
+            Sa bawat pagkakataon, sa bawat universe, you will always have me. I may change, you may change, but my love for you will stay the same.<br>
+            I promise to keep doing my best to make you feel special, appreciated, and loved, as you deserve.You mean the world to me, and there's no way I could ever put into wordsjust how deeply I care for you. 
+            I hope that in every smile, every laugh, and every quiet moment together, you feel my love and know just how much you mean to me.
+
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slides 2-10: Photos -->
+    <section class="slide" data-index="2"><div class="polaroid"><div class="photo-viewport"><img src="img3.jpg"></div><div class="caption">Your laugh — my favorite sound.</div></div></section>
+    <section class="slide" data-index="3"><div class="double-row"><div class="polaroid"><div class="photo-viewport"><img src="img4.jpg"></div><div class="caption">Two frames, one heart.</div></div><div class="polaroid"><div class="photo-viewport"><img src="img5.jpg"></div><div class="caption">Adventures we keep.</div></div></div></section>
+    <section class="slide" data-index="4"><div class="polaroid"><div class="photo-viewport"><img src="img6.jpg"></div><div class="caption">You make ordinary days magical.</div></div></section>
+    <section class="slide" data-index="5"><div class="double-row"><div class="polaroid"><div class="photo-viewport"><img src="img7.jpg"></div><div class="caption">Holding hands through everything.</div></div><div class="polaroid"><div class="photo-viewport"><img src="img8.jpg"></div><div class="caption">My favorite person.</div></div></div></section>
+    <section class="slide" data-index="6"><div class="polaroid"><div class="photo-viewport"><img src="img9.jpg"></div><div class="caption">Home is wherever we're together.</div></div></section>
+    <section class="slide" data-index="7"><div class="polaroid"><div class="photo-viewport"><img src="img10.jpg"></div><div class="caption">Every sunrise with you feels new.</div></div></section>
+    <section class="slide" data-index="8"><div class="polaroid"><div class="photo-viewport"><img src="img1.jpg"></div><div class="caption">Thankful for the way you love me.</div></div></section>
+    <section class="slide" data-index="9"><div class="polaroid"><div class="photo-viewport"><img src="img2.jpg"></div><div class="caption">Forever us — our best moments.</div></div></section>
+    <section class="slide spacer" data-index="10"><div style="z-index:6;color:#bfb9ba;font-size:1.05rem;">(a little pause — a memory space)</div></section>
+
+    <!-- Slide 11: Video -->
+    <section class="slide" data-index="11">
+      <div class="polaroid">
+        <div class="photo-viewport">
+          <video id="video1" loop muted autoplay playsinline preload="auto">
+            <source src="video1.mp4" type="video/mp4">
+          </video>
+        </div>
+        <div class="caption"><em>Every day with you feels like a beautiful dream I never want to wake up from. I thank God for you. And if a thousand times you doubt my love for you,
+a thousand times I will remind you that you are the only person in my LIFE.</em></div>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="controls">
+    <button id="prevBtn">&larr;</button>
+    <button id="pauseBtn">Pause</button>
+    <button id="nextBtn">&rarr;</button>
+  </div>
+
+  <audio id="bgMusic" loop preload="auto"><source src="music.mp3" type="audio/mpeg"></audio>
+</div>
+
+<script>
+const slidesArr = Array.from(document.querySelectorAll('.slide'));
+let current = 0, timer = null;
+const VIDEO_SLIDES = [11];
+const bgMusic = document.getElementById('bgMusic');
+const startBtn = document.getElementById('startBtn');
+
+function showSlide(index){
+  slidesArr.forEach(s => { s.classList.remove('active'); s.setAttribute('aria-hidden','true'); });
+  const s = slidesArr[index];
+  if(!s) return;
+  s.classList.add('active'); s.setAttribute('aria-hidden','false');
+
+  // VIDEO control with slower playback (0.3x) and music fade out
+  VIDEO_SLIDES.forEach(i => {
+    const video = slidesArr[i].querySelector('video');
+    if(video){
+      video.playbackRate = 0.3; // very slow
+      if(i===index){ 
+        video.play();
+
+        // fade out music in last 3 seconds
+        const fadeDuration = 3000; 
+        const fadeIntervalStep = 0.02;
+        function checkFadeOut() {
+          const remaining = video.duration - video.currentTime;
+          if(remaining <= 3){
+            video.removeEventListener('timeupdate', checkFadeOut);
+            const stepTime = fadeDuration * fadeIntervalStep / bgMusic.volume;
+            const fade = setInterval(()=>{
+              if(bgMusic.volume > 0){
+                bgMusic.volume = Math.max(bgMusic.volume - fadeIntervalStep, 0);
+              } else {
+                clearInterval(fade);
+                bgMusic.pause();
+                bgMusic.currentTime = 0;
+              }
+            }, stepTime);
+          }
+        }
+        video.addEventListener('timeupdate', checkFadeOut);
+
+      } else {
+        video.pause();
+        video.currentTime = 0;
+      }
+    }
+  });
+
+  current = index;
+}
+
+function nextSlide(){ let next = current+1; if(next >= slidesArr.length) next=0; showSlide(next); }
+function prevSlide(){ let prev = current-1; if(prev<0) prev = slidesArr.length-1; showSlide(prev); }
+function startAuto(){ stopAuto(); timer = setInterval(nextSlide, 7000); }
+function stopAuto(){ if(timer){ clearInterval(timer); timer=null; } }
+
+const pauseBtn = document.getElementById('pauseBtn');
+let paused = false;
+pauseBtn.addEventListener('click', ()=>{
+  paused = !paused;
+  if(paused){
+    stopAuto(); bgMusic.pause(); pauseBtn.textContent='Play';
+    VIDEO_SLIDES.forEach(i=>slidesArr[i].querySelector('video').pause());
+  } else{
+    startAuto(); bgMusic.play(); pauseBtn.textContent='Pause';
+    if(VIDEO_SLIDES.includes(current)) slidesArr[current].querySelector('video').play();
+  }
+});
+
+document.getElementById('prevBtn').addEventListener('click', ()=>{ prevSlide(); if(!paused) startAuto(); });
+document.getElementById('nextBtn').addEventListener('click', ()=>{ nextSlide(); if(!paused) startAuto(); });
+
+startBtn.addEventListener('click', async ()=>{
+  try{ await bgMusic.play(); }catch(e){}
+  showSlide(1);
+  startBtn.style.pointerEvents='none';
+  startAuto();
+});
+
+document.addEventListener('keydown', e=>{
+  if(e.key==='ArrowRight'){ nextSlide(); if(!paused) startAuto(); }
+  if(e.key==='ArrowLeft'){ prevSlide(); if(!paused) startAuto(); }
+  if(e.key===' '){
+    e.preventDefault(); paused = !paused;
+    if(paused){ stopAuto(); bgMusic.pause(); pauseBtn.textContent='Play'; VIDEO_SLIDES.forEach(i=>slidesArr[i].querySelector('video').pause()); }
+    else{ startAuto(); bgMusic.play(); pauseBtn.textContent='Pause'; if(VIDEO_SLIDES.includes(current)) slidesArr[current].querySelector('video').play(); }
+  }
+});
+
+showSlide(0);
+document.getElementById('slideshow').addEventListener('click', e=>{ if(current===0) startBtn.click(); });
+</script>
+</body>
+</html>
